@@ -1,4 +1,4 @@
-package ru.nxnamee.taskmanager;
+package ru.nxnamee.taskmanager.domain;
 
 public class Task {
     private final int id;

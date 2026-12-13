@@ -1,11 +1,15 @@
-package ru.nxnamee.taskmanager;
+package ru.nxnamee.taskmanager.cli;
+
+import ru.nxnamee.taskmanager.core.TaskManager;
+import ru.nxnamee.taskmanager.domain.Task;
+import ru.nxnamee.taskmanager.inmemory.InMemoryTaskRepository;
 
 import java.util.Optional;
 import java.util.Scanner;
 
 public class Main {
     private final Scanner scanner = new Scanner(System.in);
-    private final TaskManager taskManager = new TaskManager();
+    private final TaskManager taskManager = new TaskManager(new InMemoryTaskRepository());
 
     public static void main(String[] args) {
         new Main().run();

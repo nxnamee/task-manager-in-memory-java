@@ -1,26 +1,34 @@
-package ru.nxnamee.taskmanager;
+package ru.nxnamee.taskmanager.core;
 
-import java.util.ArrayList;
+import ru.nxnamee.taskmanager.domain.Task;
+import ru.nxnamee.taskmanager.domain.TaskRepository;
+
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 public class TaskManager {
-    private final List<Task> tasks = new ArrayList<>();
+    private final TaskRepository taskRepository;
     private int nextId = 1;
+
+    public TaskManager(TaskRepository taskRepository) {
+        this.taskRepository = Objects.requireNonNull(taskRepository);
+    }
 
     public Task addTask(String title, String description) {
         String normalizedTitle = requireTitle(title);
-        Task task = new Task(nextId++, normalizedTitle, normalizeDescription(description));
-        tasks.add(task);
+        Task task = new Task(nextId, normalizedTitle, normalizeDescription(description));
+        taskRepository.save(task);
+        nextId++;
         return task;
     }
 
     public List<Task> getTasks() {
-        return List.copyOf(tasks);
+        return taskRepository.findAll();
     }
 
     public Optional<Task> findTask(int id) {
-        return tasks.stream().filter(task -> task.getId() == id).findFirst();
+        return taskRepository.findById(id);
     }
 
     public boolean updateTask(int id, String title, String description) {
@@ -42,7 +50,7 @@ public class TaskManager {
     }
 
     public boolean deleteTask(int id) {
-        return tasks.removeIf(task -> task.getId() == id);
+        return taskRepository.deleteById(id);
     }
 
     private String requireTitle(String title) {
