@@ -9,7 +9,6 @@ import java.util.Optional;
 
 public class TaskManager {
     private final TaskRepository taskRepository;
-    private int nextId = 1;
 
     public TaskManager(TaskRepository taskRepository) {
         this.taskRepository = Objects.requireNonNull(taskRepository);
@@ -17,10 +16,7 @@ public class TaskManager {
 
     public Task addTask(String title, String description) {
         String normalizedTitle = requireTitle(title);
-        Task task = new Task(nextId, normalizedTitle, normalizeDescription(description));
-        taskRepository.save(task);
-        nextId++;
-        return task;
+        return taskRepository.create(normalizedTitle, normalizeDescription(description));
     }
 
     public List<Task> getTasks() {
@@ -36,8 +32,9 @@ public class TaskManager {
         if (task.isEmpty()) {
             return false;
         }
-        task.get().update(requireTitle(title), normalizeDescription(description));
-        return true;
+        Task existingTask = task.get();
+        existingTask.update(requireTitle(title), normalizeDescription(description));
+        return taskRepository.update(existingTask);
     }
 
     public boolean completeTask(int id) {
@@ -45,8 +42,9 @@ public class TaskManager {
         if (task.isEmpty()) {
             return false;
         }
-        task.get().markCompleted();
-        return true;
+        Task existingTask = task.get();
+        existingTask.markCompleted();
+        return taskRepository.update(existingTask);
     }
 
     public boolean deleteTask(int id) {

@@ -4,11 +4,13 @@ import java.util.List;
 import java.util.Optional;
 
 public interface TaskRepository {
-    void save(Task task);
+    Task create(String title, String description);
 
     Optional<Task> findById(int id);
 
     List<Task> findAll();
+
+    boolean update(Task task);
 
     boolean deleteById(int id);
 }

@@ -7,9 +7,14 @@ public class Task {
     private boolean completed;
 
     public Task(int id, String title, String description) {
+        this(id, title, description, false);
+    }
+
+    public Task(int id, String title, String description, boolean completed) {
         this.id = id;
         this.title = title;
         this.description = description;
+        this.completed = completed;
     }
 
     public int getId() {

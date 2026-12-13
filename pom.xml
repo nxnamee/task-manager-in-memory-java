@@ -4,13 +4,21 @@
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>ru.nxnamee</groupId>
-    <artifactId>task-manager-in-memory-java</artifactId>
+    <artifactId>task-manager-postgresql-java</artifactId>
     <version>1.0.0</version>
 
     <properties>
         <maven.compiler.release>17</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <version>42.7.7</version>
+        </dependency>
+    </dependencies>
 
     <build>
         <plugins>

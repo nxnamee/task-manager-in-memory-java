@@ -1,22 +1,36 @@
 package ru.nxnamee.taskmanager.cli;
 
+import ru.nxnamee.taskmanager.config.DatabaseConfig;
 import ru.nxnamee.taskmanager.core.TaskManager;
 import ru.nxnamee.taskmanager.domain.Task;
-import ru.nxnamee.taskmanager.inmemory.InMemoryTaskRepository;
+import ru.nxnamee.taskmanager.domain.TaskRepositoryException;
+import ru.nxnamee.taskmanager.postgres.PostgresTaskRepository;
 
 import java.util.Optional;
 import java.util.Scanner;
 
 public class Main {
     private final Scanner scanner = new Scanner(System.in);
-    private final TaskManager taskManager = new TaskManager(new InMemoryTaskRepository());
+    private final TaskManager taskManager;
+
+    private Main(TaskManager taskManager) {
+        this.taskManager = taskManager;
+    }
 
     public static void main(String[] args) {
-        new Main().run();
+        try {
+            DatabaseConfig config = DatabaseConfig.fromEnvironment();
+            PostgresTaskRepository repository = new PostgresTaskRepository(config);
+            repository.initializeSchema();
+            new Main(new TaskManager(repository)).run();
+        } catch (IllegalStateException | TaskRepositoryException exception) {
+            System.err.println("Не удалось запустить приложение: " + exception.getMessage());
+            System.exit(1);
+        }
     }
 
     private void run() {
-        System.out.println("Менеджер задач. Все данные хранятся только до завершения программы.");
+        System.out.println("Менеджер задач. Данные сохраняются в PostgreSQL.");
         while (true) {
             printMenu();
             int choice = readInteger("Выберите действие: ");
@@ -28,7 +42,7 @@ public class Main {
                 case 5 -> completeTask();
                 case 6 -> deleteTask();
                 case 0 -> {
-                    System.out.println("Работа завершена. Данные задач не сохранялись.");
+                    System.out.println("Работа завершена.");
                     return;
                 }
                 default -> System.out.println("Нет такого пункта меню.");
