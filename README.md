@@ -68,6 +68,7 @@ mvn exec:java
 
 ```bash
 psql -d task_manager -c '\dt'
+psql -d task_manager -c 'SELECT id, title, description, completed FROM tasks ORDER BY id;'
 ```
 
 ## Возможности
