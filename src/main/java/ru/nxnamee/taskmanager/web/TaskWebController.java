@@ -10,10 +10,12 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import ru.nxnamee.taskmanager.core.SkillProgress;
 import ru.nxnamee.taskmanager.core.TaskManager;
 import ru.nxnamee.taskmanager.domain.Task;
 import ru.nxnamee.taskmanager.domain.TaskRepositoryException;
 
+import java.util.List;
 import java.util.Optional;
 
 @Controller
@@ -32,20 +34,47 @@ public class TaskWebController {
     }
 
     @GetMapping("/tasks")
-    public String listTasks(Model model) {
-        model.addAttribute("tasks", taskManager.getTasks());
+    public String listTasks(@RequestParam(required = false) Integer skillId, Model model) {
+        List<Task> allTasks = taskManager.getTasks();
+        List<Task> tasks = allTasks;
+        if (skillId != null) {
+            tasks = tasks.stream().filter(task -> task.getSkillId() == skillId).toList();
+        }
+        List<SkillProgress> skillProgress = taskManager.getSkillProgress();
+        model.addAttribute("tasks", tasks);
+        model.addAttribute("totalTaskCount", allTasks.size());
+        model.addAttribute("skills", taskManager.getSkills());
+        model.addAttribute("skillProgress", skillProgress);
+        model.addAttribute("selectedSkillId", skillId);
+        model.addAttribute("progress", taskManager.getCharacterProgress());
         return "tasks";
+    }
+
+    @PostMapping("/skills")
+    public String createSkill(
+            @RequestParam String name,
+            RedirectAttributes redirectAttributes
+    ) {
+        try {
+            taskManager.addSkill(name);
+            redirectAttributes.addFlashAttribute("success", "Навык добавлен.");
+        } catch (IllegalArgumentException exception) {
+            redirectAttributes.addFlashAttribute("error", exception.getMessage());
+        }
+        return "redirect:/tasks";
     }
 
     @PostMapping("/tasks")
     public String createTask(
             @RequestParam String title,
             @RequestParam(defaultValue = "") String description,
+            @RequestParam int skillId,
+            @RequestParam int xpReward,
             RedirectAttributes redirectAttributes
     ) {
         try {
-            taskManager.addTask(title, description);
-            redirectAttributes.addFlashAttribute("success", "Задача добавлена.");
+            taskManager.addTask(title, description, skillId, xpReward);
+            redirectAttributes.addFlashAttribute("success", "Цель добавлена в журнал.");
         } catch (IllegalArgumentException exception) {
             redirectAttributes.addFlashAttribute("error", exception.getMessage());
         }
@@ -86,9 +115,9 @@ public class TaskWebController {
     @PostMapping("/tasks/{id}/complete")
     public String completeTask(@PathVariable int id, RedirectAttributes redirectAttributes) {
         if (taskManager.completeTask(id)) {
-            redirectAttributes.addFlashAttribute("success", "Задача отмечена выполненной.");
+            redirectAttributes.addFlashAttribute("success", "Цель завершена: опыт начислен.");
         } else {
-            redirectAttributes.addFlashAttribute("error", "Задача с таким ID не найдена.");
+            redirectAttributes.addFlashAttribute("error", "Цель уже завершена или не найдена.");
         }
         return "redirect:/tasks";
     }

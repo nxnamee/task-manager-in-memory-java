@@ -22,7 +22,7 @@ public class Main {
             DatabaseConfig config = DatabaseConfig.fromEnvironment();
             PostgresTaskRepository repository = new PostgresTaskRepository(config);
             repository.initializeSchema();
-            new Main(new TaskManager(repository)).run();
+            new Main(new TaskManager(repository, repository)).run();
         } catch (IllegalStateException | TaskRepositoryException exception) {
             System.err.println("Не удалось запустить приложение: " + exception.getMessage());
             System.exit(1);

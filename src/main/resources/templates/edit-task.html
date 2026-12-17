@@ -7,13 +7,13 @@
     <link rel="stylesheet" th:href="@{/styles.css}">
 </head>
 <body>
-<main class="page narrow">
+<main class="narrow-page">
     <a class="back-link" th:href="@{/tasks}">← К списку задач</a>
-    <section class="panel edit-panel">
-        <p class="eyebrow" th:text="'ЗАДАЧА #' + ${task.id}">ЗАДАЧА #1</p>
+    <section class="edit-panel">
+        <p class="eyebrow" th:text="'ЦЕЛЬ #' + ${task.id}">ЦЕЛЬ #1</p>
         <h1>Изменить задачу</h1>
         <div class="notice error" th:if="${error}" th:text="${error}"></div>
-        <form class="task-form" th:action="@{/tasks/{id}(id=${task.id})}" method="post">
+        <form class="edit-form" th:action="@{/tasks/{id}(id=${task.id})}" method="post">
             <label>
                 Название
                 <input type="text" name="title" maxlength="300" th:value="${task.title}" required>
@@ -22,9 +22,9 @@
                 Описание
                 <textarea name="description" rows="5" th:text="${task.description}"></textarea>
             </label>
-            <div class="form-actions">
-                <button type="submit">Сохранить</button>
-                <a class="button-secondary" th:href="@{/tasks}">Отмена</a>
+            <div class="edit-actions">
+                <button class="button-primary" type="submit">Сохранить</button>
+                <a class="button-quiet" th:href="@{/tasks}">Отмена</a>
             </div>
         </form>
     </section>
