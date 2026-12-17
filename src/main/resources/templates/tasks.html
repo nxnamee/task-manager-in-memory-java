@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>RPGreal — журнал героя</title>
+    <link rel="stylesheet" th:href="@{/styles.css}">
+</head>
+<body>
+<div class="app-shell">
+    <header class="topbar">
+        <a class="brand" th:href="@{/tasks}" aria-label="RPGreal — главная">
+            <span class="brand-mark">✦</span>
+            <span>RPG<span class="brand-accent">real</span></span>
+        </a>
+        <div class="topbar-caption">ТВОЯ ЖИЗНЬ — ТВОЯ ИГРА</div>
+        <span class="save-state"><span></span> Прогресс сохранён</span>
+    </header>
+
+    <main class="dashboard">
+        <section class="hero-panel">
+            <div class="hero-orbit orbit-one"></div>
+            <div class="hero-orbit orbit-two"></div>
+            <div class="hero-copy">
+                <p class="eyebrow">ПРОФИЛЬ ГЕРОЯ</p>
+                <h1>Каждый шаг — <span>опыт.</span></h1>
+                <p class="hero-subtitle">Превращай реальные дела в прокачку своего персонажа.</p>
+            </div>
+            <div class="hero-level">
+                <div class="level-emblem"><span th:text="${progress.level}">1</span></div>
+                <div>
+                    <span class="level-caption">УРОВЕНЬ</span>
+                    <strong th:text="${progress.level}">1</strong>
+                </div>
+            </div>
+        </section>
+
+        <div class="notice success" th:if="${success}" th:text="${success}"></div>
+        <div class="notice error" th:if="${error}" th:text="${error}"></div>
+
+        <section class="xp-panel">
+            <div class="xp-heading">
+                <div>
+                    <span class="section-kicker">ОБЩИЙ ПРОГРЕСС</span>
+                    <h2>Опыт персонажа</h2>
+                </div>
+                <div class="xp-total"><span th:text="${progress.totalExperience}">0</span> <small>XP</small></div>
+            </div>
+            <div class="xp-track">
+                <div class="xp-fill" th:style="|width: ${progress.progressPercent}%;|"></div>
+            </div>
+            <div class="xp-footer">
+                <span th:text="|${progress.experienceInLevel} / ${progress.experienceForNextLevel} XP до следующего уровня|">
+                    0 / 100 XP до следующего уровня
+                </span>
+                <span th:text="|До уровня ${progress.level + 1}|">До уровня 2</span>
+            </div>
+        </section>
+
+        <div class="dashboard-grid">
+            <section class="main-column">
+                <section class="panel skill-panel">
+                    <div class="section-heading">
+                        <div>
+                            <span class="section-kicker">ДЕРЕВО РАЗВИТИЯ</span>
+                            <h2>Навыки</h2>
+                        </div>
+                        <a class="text-link" th:href="@{/tasks}">Все цели <span>↗</span></a>
+                    </div>
+
+                    <div class="skill-grid" th:if="${!#lists.isEmpty(skillProgress)}">
+                        <a class="skill-card"
+                           th:each="entry, loop : ${skillProgress}"
+                           th:href="@{/tasks(skillId=${entry.skill.id})}"
+                           th:classappend="${selectedSkillId != null and selectedSkillId == entry.skill.id} ? ' selected'"
+                           th:style="|--skill-index: ${loop.index};|">
+                            <div class="skill-top">
+                                <span class="skill-icon" th:text="${#strings.substring(entry.skill.name, 0, 1)}">Н</span>
+                                <span class="skill-level" th:text="|УР. ${entry.progress.level}|">УР. 1</span>
+                            </div>
+                            <h3 th:text="${entry.skill.name}">Навык</h3>
+                            <div class="skill-xp-track">
+                                <div th:style="|width: ${entry.progress.progressPercent}%;|"></div>
+                            </div>
+                            <div class="skill-xp-label">
+                                <span th:text="|${entry.progress.experienceInLevel} / ${entry.progress.experienceForNextLevel} XP|">0 / 100 XP</span>
+                                <span th:text="|${entry.skill.totalExperience} всего|">0 всего</span>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="empty-skills" th:if="${#lists.isEmpty(skillProgress)}">
+                        <span class="empty-glyph">◇</span>
+                        <div>
+                            <strong>Пока нет навыков</strong>
+                            <p>Создай первый навык, чтобы начать собирать дерево развития.</p>
+                        </div>
+                    </div>
+
+                    <form class="skill-create" th:action="@{/skills}" method="post">
+                        <input type="text" name="name" maxlength="50" placeholder="Название нового навыка" required>
+                        <button class="button-quiet" type="submit">＋ Добавить навык</button>
+                    </form>
+                </section>
+
+                <section class="panel quest-panel">
+                    <div class="section-heading">
+                        <div>
+                            <span class="section-kicker">ПУТЬ ГЕРОЯ</span>
+                            <h2>Журнал целей</h2>
+                        </div>
+                        <span class="quest-count" th:text="|${totalTaskCount} В ЖУРНАЛЕ|">0 В ЖУРНАЛЕ</span>
+                    </div>
+
+                    <form class="quest-form" th:action="@{/tasks}" method="post" th:if="${!#lists.isEmpty(skills)}">
+                        <div class="form-row">
+                            <label class="field-grow">
+                                <span>Новая цель</span>
+                                <input type="text" name="title" maxlength="300" placeholder="Например: прочитать 20 страниц" required>
+                            </label>
+                            <label class="field-skill">
+                                <span>Навык</span>
+                                <select name="skillId" required>
+                                    <option th:each="skill : ${skills}" th:value="${skill.id}" th:text="${skill.name}">Навык</option>
+                                </select>
+                            </label>
+                            <label class="field-xp">
+                                <span>Награда XP</span>
+                                <input type="number" name="xpReward" min="1" max="1000" value="10" required>
+                            </label>
+                        </div>
+                        <label class="description-field">
+                            <span>Описание <small>необязательно</small></span>
+                            <input type="text" name="description" placeholder="Добавь детали или критерий выполнения">
+                        </label>
+                        <button class="button-primary" type="submit"><span>＋</span> Добавить цель</button>
+                    </form>
+                    <div class="skill-hint" th:if="${#lists.isEmpty(skills)}">
+                        Сначала создай навык в панели выше — затем сможешь добавить цель и назначить ей XP.
+                    </div>
+
+                    <nav class="quest-filters" aria-label="Фильтр целей">
+                        <a th:href="@{/tasks}" th:classappend="${selectedSkillId == null} ? ' active'">Все цели</a>
+                        <a th:if="${selectedSkillId != null}"
+                           th:each="skill : ${skills}"
+                           th:href="@{/tasks(skillId=${skill.id})}"
+                           th:classappend="${selectedSkillId == skill.id} ? ' active'"
+                           th:text="${skill.name}">Навык</a>
+                    </nav>
+
+                    <div class="quest-list" th:if="${!#lists.isEmpty(tasks)}">
+                        <article class="quest-card"
+                                 th:each="task : ${tasks}"
+                                 th:classappend="${task.completed} ? ' completed'">
+                            <div class="quest-marker" th:classappend="${task.completed} ? ' marker-done'">
+                                <span th:text="${task.completed} ? '✓' : '✦'">✦</span>
+                            </div>
+                            <div class="quest-info">
+                                <div class="quest-meta">
+                                    <span class="skill-tag" th:text="${task.skillName}">Навык</span>
+                                    <span th:text="|ЦЕЛЬ #${task.id}|">ЦЕЛЬ #1</span>
+                                </div>
+                                <h3 th:text="${task.title}">Название цели</h3>
+                                <p th:if="${!#strings.isEmpty(task.description)}" th:text="${task.description}">Описание</p>
+                            </div>
+                            <div class="quest-reward">
+                                <span th:text="|+${task.xpReward}|">+10</span>
+                                <small>XP</small>
+                            </div>
+                            <div class="quest-actions">
+                                <form th:if="${!task.completed}"
+                                      th:action="@{/tasks/{id}/complete(id=${task.id})}" method="post">
+                                    <button class="button-complete" type="submit" title="Завершить цель">✓</button>
+                                </form>
+                                <span class="done-label" th:if="${task.completed}">ЗАВЕРШЕНО</span>
+                                <a class="button-icon"
+                                   th:href="@{/tasks/{id}/edit(id=${task.id})}"
+                                   title="Изменить цель">✎</a>
+                                <form th:action="@{/tasks/{id}/delete(id=${task.id})}" method="post">
+                                    <button class="button-icon button-delete" type="submit" title="Удалить цель">×</button>
+                                </form>
+                            </div>
+                        </article>
+                    </div>
+                    <div class="empty-quests" th:if="${#lists.isEmpty(tasks)}">
+                        <span>✧</span>
+                        <strong>Здесь появятся твои цели</strong>
+                        <p>Выбери реальное дело, назначь навык и награду за выполнение.</p>
+                    </div>
+                </section>
+            </section>
+
+            <aside class="side-column">
+                <section class="character-card">
+                    <div class="avatar-frame"><span>✦</span></div>
+                    <div class="character-info">
+                        <span class="section-kicker">ТВОЙ ПЕРСОНАЖ</span>
+                        <h2>Герой</h2>
+                        <span class="character-level" th:text="|Уровень ${progress.level}|">Уровень 1</span>
+                    </div>
+                    <div class="character-stat">
+                        <span>ОБЩИЙ ОПЫТ</span>
+                        <strong th:text="|${progress.totalExperience} XP|">0 XP</strong>
+                    </div>
+                    <div class="character-stat">
+                        <span>ЦЕЛЕЙ В ЖУРНАЛЕ</span>
+                        <strong th:text="${totalTaskCount}">0</strong>
+                    </div>
+                    <div class="character-stat">
+                        <span>НАВЫКОВ</span>
+                        <strong th:text="${skills.size()}">0</strong>
+                    </div>
+                </section>
+
+                <section class="tip-card">
+                    <span class="tip-icon">✧</span>
+                    <span class="section-kicker">ПРАВИЛО ИГРЫ</span>
+                    <p>Опыт начисляется один раз за завершённую цель. Чем выше уровень, тем больше XP нужно для следующего.</p>
+                    <div class="level-rule">100 XP → 2 ур. <span>·</span> 200 XP → 3 ур.</div>
+                </section>
+            </aside>
+        </div>
+        <footer class="footer-note">ТВОЯ РЕАЛЬНОСТЬ. ТВОИ ПРАВИЛА. ТВОЙ ПРОГРЕСС.</footer>
+    </main>
+</div>
+</body>
+</html>

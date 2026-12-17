@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Изменить задачу — Менеджер задач</title>
+    <link rel="stylesheet" th:href="@{/styles.css}">
+</head>
+<body>
+<main class="narrow-page">
+    <a class="back-link" th:href="@{/tasks}">← К списку задач</a>
+    <section class="edit-panel">
+        <p class="eyebrow" th:text="'ЦЕЛЬ #' + ${task.id}">ЦЕЛЬ #1</p>
+        <h1>Изменить задачу</h1>
+        <div class="notice error" th:if="${error}" th:text="${error}"></div>
+        <form class="edit-form" th:action="@{/tasks/{id}(id=${task.id})}" method="post">
+            <label>
+                Название
+                <input type="text" name="title" maxlength="300" th:value="${task.title}" required>
+            </label>
+            <label>
+                Описание
+                <textarea name="description" rows="5" th:text="${task.description}"></textarea>
+            </label>
+            <div class="edit-actions">
+                <button class="button-primary" type="submit">Сохранить</button>
+                <a class="button-quiet" th:href="@{/tasks}">Отмена</a>
+            </div>
+        </form>
+    </section>
+</main>
+</body>
+</html>
