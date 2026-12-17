@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ошибка базы данных — Менеджер задач</title>
+    <link rel="stylesheet" th:href="@{/styles.css}">
+</head>
+<body>
+<main class="page narrow">
+    <section class="panel error-panel">
+        <p class="eyebrow">ОШИБКА ПОДКЛЮЧЕНИЯ</p>
+        <h1>Не удалось загрузить задачи</h1>
+        <p th:text="${errorMessage}">Проверьте подключение к базе данных.</p>
+        <a class="button-link" th:href="@{/tasks}">Попробовать снова</a>
+    </section>
+</main>
+</body>
+</html>
